@@ -9,8 +9,10 @@ spec:
   diskSize: 64
   securityGroupSelectorTerms:
     - id: {{ .Values.terraScale.securityGroup }}
-  privateNetworkSelectorTerms:
-    - id: {{ .Values.terraScale.privateNetwork }}
+  vpcSelector:
+    id: {{ .Values.terraScale.vpc }}
+  vpcSubnetSelectorTerms:
+    - id: {{ .Values.terraScale.vpcSubnet }}
   antiAffinityGroupSelectorTerms:
     - id: {{ .Values.terraScale.antiAffinityGroup }}
 {{- end }}

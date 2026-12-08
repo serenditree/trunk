@@ -32,8 +32,10 @@ spec:
           value: {{ .Values.terraScale.parameters.clusterAutoscaler | quote }}
         - name: terraScale.securityGroup
           value: {{ .Values.terraScale.parameters.securityGroup | quote }}
-        - name: terraScale.privateNetwork
-          value: {{ .Values.terraScale.parameters.privateNetwork | quote }}
+        - name: terraScale.vpc
+          value: {{ .Values.terraScale.parameters.vpc | quote }}
+        - name: terraScale.vpcSubnet
+          value: {{ .Values.terraScale.parameters.vpcSubnet | quote }}
         - name: terraScale.antiAffinityGroup
           value: {{ .Values.terraScale.parameters.antiAffinityGroup | quote }}
           {{- $index := 0 }}

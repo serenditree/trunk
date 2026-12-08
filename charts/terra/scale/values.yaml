@@ -9,7 +9,8 @@ terraScale:
   karpenterReplicas: 0
   clusterAutoscaler: ~
   securityGroup: ~
-  privateNetwork: ~
+  vpc: ~
+  vpcSubnet: ~
   antiAffinityGroup: ~
   minSize: 3
   maxSize: 6

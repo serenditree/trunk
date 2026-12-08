@@ -140,8 +140,12 @@ resource "helm_release" "terra_scale" {
       value = exoscale_security_group.serenditree.id
     },
     {
-      name  = "terraScale.privateNetwork"
-      value = exoscale_private_network.serenditree.id
+      name  = "terraScale.vpc"
+      value = exoscale_vpc.serenditree.id
+    },
+    {
+      name  = "terraScale.vpcSubnet"
+      value = exoscale_vpc_subnet.serenditree.id
     },
     {
       name  = "terraScale.antiAffinityGroup"

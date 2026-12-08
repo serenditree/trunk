@@ -14,6 +14,26 @@ resource "exoscale_security_group_rule" "node_port_service" {
   end_port          = 32767
 }
 
+# Allow everything between nodes within the subnet.
+resource "exoscale_security_group_rule" "vpc_subnet" {
+  for_each          = toset(["TCP", "UDP"])
+  security_group_id = exoscale_security_group.serenditree.id
+  type              = "INGRESS"
+  protocol          = each.key
+  cidr              = exoscale_vpc_subnet.serenditree.ipv4_block
+  start_port        = 1
+  end_port          = 65535
+}
+
+resource "exoscale_security_group_rule" "vpc_subnet_icmp" {
+  security_group_id = exoscale_security_group.serenditree.id
+  type              = "INGRESS"
+  protocol          = "ICMP"
+  cidr              = exoscale_vpc_subnet.serenditree.ipv4_block
+  icmp_type         = 8
+  icmp_code         = 0
+}
+
 resource "exoscale_security_group_rule" "kubelet" {
   security_group_id      = exoscale_security_group.serenditree.id
   user_security_group_id = exoscale_security_group.serenditree.id

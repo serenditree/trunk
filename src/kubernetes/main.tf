@@ -21,15 +21,18 @@ module "serenditree_gateway" {
   issuer = var.issuer
 }
 ########################################################################################################################
-# Private network
+# VPC
 ########################################################################################################################
-resource "exoscale_private_network" "serenditree" {
+resource "exoscale_vpc" "serenditree" {
   zone = var.zone_compute_1
   name = var.name
+}
 
-  netmask  = "255.255.252.0"
-  start_ip = "172.16.0.20"
-  end_ip   = "172.16.3.253"
+resource "exoscale_vpc_subnet" "serenditree" {
+  zone       = var.zone_compute_1
+  vpc_id     = exoscale_vpc.serenditree.id
+  name       = var.name
+  ipv4_block = "172.16.0.0/22"
 }
 ########################################################################################################################
 # Anti affinity
@@ -91,7 +94,10 @@ resource "exoscale_sks_nodepool" "serenditree" {
     "serenditree.io/node-role" = "root" # scheduling of root-pods
   }
 
-  private_network_ids     = [exoscale_private_network.serenditree.id]
+  vpc = {
+    id         = exoscale_vpc.serenditree.id
+    subnet_ids = [exoscale_vpc_subnet.serenditree.id]
+  }
   security_group_ids      = [exoscale_security_group.serenditree.id]
   anti_affinity_group_ids = [exoscale_anti_affinity_group.serenditree[each.key].id]
 }

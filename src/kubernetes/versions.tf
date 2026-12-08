@@ -2,7 +2,7 @@ terraform {
   required_providers {
     exoscale = {
       source  = "exoscale/exoscale"
-      version = "~> 0.65"
+      version = "~> 0.78"
     }
     helm = {
       source  = "hashicorp/helm"
