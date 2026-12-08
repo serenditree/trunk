@@ -72,11 +72,11 @@ resource "helm_release" "serenditree" {
       },
       {
         name  = "terraScale.parameters.vpc"
-        value = exoscale_vpc.serenditree.id
+        value = try(exoscale_vpc.serenditree[0].id, "")
       },
       {
         name  = "terraScale.parameters.vpcSubnet"
-        value = exoscale_vpc_subnet.serenditree.id
+        value = try(exoscale_vpc_subnet.serenditree[0].id, "")
       },
       {
         name  = "terraScale.parameters.antiAffinityGroup"

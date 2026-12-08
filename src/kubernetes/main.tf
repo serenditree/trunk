@@ -24,13 +24,17 @@ module "serenditree_gateway" {
 # VPC
 ########################################################################################################################
 resource "exoscale_vpc" "serenditree" {
+  count = var.vpc ? 1 : 0
+
   zone = var.zone_compute_1
   name = var.name
 }
 
 resource "exoscale_vpc_subnet" "serenditree" {
+  count = var.vpc ? 1 : 0
+
   zone       = var.zone_compute_1
-  vpc_id     = exoscale_vpc.serenditree.id
+  vpc_id     = exoscale_vpc.serenditree[0].id
   name       = var.name
   ipv4_block = "172.16.0.0/22"
 }
@@ -94,10 +98,10 @@ resource "exoscale_sks_nodepool" "serenditree" {
     "serenditree.io/node-role" = "root" # scheduling of root-pods
   }
 
-  vpc = {
-    id         = exoscale_vpc.serenditree.id
-    subnet_ids = [exoscale_vpc_subnet.serenditree.id]
-  }
+  vpc = var.vpc ? {
+    id         = exoscale_vpc.serenditree[0].id
+    subnet_ids = [exoscale_vpc_subnet.serenditree[0].id]
+  } : null
   security_group_ids      = [exoscale_security_group.serenditree.id]
   anti_affinity_group_ids = [exoscale_anti_affinity_group.serenditree[each.key].id]
 }

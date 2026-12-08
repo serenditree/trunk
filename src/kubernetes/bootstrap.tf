@@ -141,11 +141,11 @@ resource "helm_release" "terra_scale" {
     },
     {
       name  = "terraScale.vpc"
-      value = exoscale_vpc.serenditree.id
+      value = try(exoscale_vpc.serenditree[0].id, "")
     },
     {
       name  = "terraScale.vpcSubnet"
-      value = exoscale_vpc_subnet.serenditree.id
+      value = try(exoscale_vpc_subnet.serenditree[0].id, "")
     },
     {
       name  = "terraScale.antiAffinityGroup"
