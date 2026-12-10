@@ -59,23 +59,21 @@ spec:
                   key: jwk-encryption-retiring
                   name: branch
             {{- range $.Values.branch.oidc }}
-            - name: QUARKUS_OIDC_{{ . | upper }}_CLIENT_ID
+            - name: SERENDITREE_FENCE_VERIFICATION_PROVIDERS_{{ . | upper }}_ID
               valueFrom:
                 secretKeyRef:
                   key: oidc-id-{{ . }}
                   name: branch
-            - name: QUARKUS_OIDC_{{ . | upper }}_CREDENTIALS_SECRET
+            - name: SERENDITREE_FENCE_VERIFICATION_PROVIDERS_{{ . | upper }}_SECRET
               valueFrom:
                 secretKeyRef:
                   key: oidc-secret-{{ . }}
                   name: branch
-            - name: QUARKUS_OIDC_{{ . | upper }}_AUTH_SERVER_URL
+            - name: SERENDITREE_FENCE_VERIFICATION_PROVIDERS_{{ . | upper }}_URL
               valueFrom:
                 secretKeyRef:
                   key: oidc-url-{{ . }}
                   name: branch
-            - name: QUARKUS_OIDC_{{ . | upper }}_APPLICATION_TYPE
-              value: web-app
             {{- end }}
             - name: SERENDITREE_ROOT_USER_USER
               valueFrom:
