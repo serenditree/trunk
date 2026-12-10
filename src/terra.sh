@@ -188,9 +188,11 @@ function sc_terra_up_preconditions() {
 
     sc_terra_state_bucket
 
-    echo -n "Rotating keys..."
-    sc_rotate_keys >/dev/null
-    sc_heading 2 "ok"
+    if [[ -z "$_ARG_DRYRUN" ]]; then
+        echo -n "Rotating keys..."
+        sc_rotate_keys >/dev/null
+        sc_heading 2 "ok"
+    fi
 }
 
 # Initializes OpenTofu.
