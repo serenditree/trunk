@@ -1,0 +1,37 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fence-branch
+spec:
+  endpointSelector:
+    matchLabels:
+      serenditree.io/policy: fence-branch
+  ingress:
+    # service-service
+    - fromEndpoints:
+        - matchLabels:
+            serenditree.io/policy: fence-branch
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # gateway-service
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: terra-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # k6-service
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: terra-testing
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # kubelet probes
+    - fromEntities:
+        - host

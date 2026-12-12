@@ -21,6 +21,7 @@ spec:
     metadata:
       labels:
         {{- include "st-default-labels-range" (dict "name" $branchName "context" $) | indent 4 }}
+        serenditree.io/policy: fence-branch
         name: {{ $branchName }}
     spec:
       restartPolicy: Always
