@@ -7,6 +7,7 @@ metadata:
     serenditree.io/policy: fence-root-user
     serenditree.io/otel: root-user
 spec:
+  imageName: {{ .Values.rootUser.imageName }}
   instances: 3
   resources:
     requests:
