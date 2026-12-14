@@ -88,6 +88,8 @@ CREATE TABLE IF NOT EXISTS "Poll" (
 
 CREATE INDEX IF NOT EXISTS idx_poll_seed_id
 ON "Poll" ("seedId");
+CREATE INDEX IF NOT EXISTS idx_poll_user_id
+ON "Poll" ("userId");
 
 SELECT *
 FROM "Poll"
