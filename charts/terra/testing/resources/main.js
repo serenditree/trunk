@@ -143,11 +143,11 @@ export default function (data) {
         });
     }
 
-    tag = '/seed/auth/{userId}/{entityId}/{action}';
+    tag = '/seed/auth/{entityId}/{action}';
     seedClient.addTag(groupTag, tag);
     group(tag, () => {
         const action = faker.strings.randomString(['water', 'nubit', 'prune']);
-        const seedAuthResponse = seedClient.get(`/auth/${data.userId}/${seedId}/${action}`);
+        const seedAuthResponse = seedClient.get(`/auth/${seedId}/${action}`);
         statusCheck(seedAuthResponse, 200);
     });
 
@@ -194,7 +194,7 @@ export default function (data) {
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 export function teardown(data) {
     userClient.addHeader('Authorization', data.authorization);
-    const deleteResponse = userClient.delete(`/${data.userId}/true`);
+    const deleteResponse = userClient.delete('?includeContributions=true');
 
     if (deleteResponse.status === 200) {
         console.log(`Removed all data for user [${data.username}] with ID [${data.userId}]`);
