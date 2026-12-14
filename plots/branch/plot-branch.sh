@@ -161,6 +161,7 @@ elif [[ " $* " =~ " up " ]] && [[ -z "$_ST_CONTEXT_CLUSTER" ]]; then
         --name $_CONTAINER \
         --label serenditree.io/service=${_SERVICE} \
         --env-file ./plot.env \
+        --env SERENDITREE_ENDPOINT_SEED=branch-seed:8082/api/v1 \
         --env SERENDITREE_ENDPOINT_POLL=branch-poll:8083/api/v1 \
         --env SERENDITREE_BRANCH="$_BRANCH" \
         --env SERENDITREE_SERVICE="$_SERVICE" \
