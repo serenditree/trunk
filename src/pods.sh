@@ -286,8 +286,8 @@ function sc_pod_data_backup() {
     # Backup root-user
     sc_heading 1 "Backing up root-user..."
     podman run --rm --name pgdumb --pod $_pod $_network --volume ${HOME}/Downloads/backup:/backup:Z \
-        --env PGPASSWORD=root \
         --env PGUSER=postgres \
+        --env PGPASSWORD=postgres \
         --env PGDATABASE=serenditree \
         --env PGHOST=root-user \
         localhost/serenditree/root-user:latest \
@@ -296,19 +296,6 @@ function sc_pod_data_backup() {
                 --quote-all-identifiers \
                 --no-password |
                 gzip > /backup/user-backup.gz"
-
-    # Backup root-seed
-    sc_heading 1 "Backing up root-seed..."
-    podman run --rm --name mongodump --pod $_pod $_network --volume ${HOME}/Downloads/backup:/backup:Z \
-        localhost/serenditree/root-seed:latest \
-        sh -c "mongodump mongodb://root-seed:27017 \
-                 --username=root  \
-                 --password=root \
-                 --authenticationMechanism=SCRAM-SHA-256  \
-                 --authenticationDatabase=admin  \
-                 --db=serenditree \
-                 --archive=/backup/seed-backup.gz \
-                 --gzip"
 }
 
 # Restores local databases from local or remote data.
@@ -332,24 +319,10 @@ function sc_pod_data_restore() {
                   echo 'SELECT * FROM \"${_table}\" LIMIT 42;' | tee /dev/stderr | psql &&"
     done
     podman run --rm --name pgrestore --pod $_pod $_network --volume ${HOME}/Downloads/backup:/backup:Z \
-        --env PGPASSWORD=root \
         --env PGUSER=postgres \
+        --env PGPASSWORD=postgres \
         --env PGDATABASE=serenditree \
         --env PGHOST=root-user \
         localhost/serenditree/root-user:latest \
         sh -c "gunzip < /backup/user-backup.gz | psql >/dev/null && ${_select% &&}"
-
-    # Restore root-seed
-    sc_heading 1 "Restoring root-seed..."
-    podman run --rm --name mongorestore --pod $_pod $_network --volume ${HOME}/Downloads/backup:/backup:Z \
-        localhost/serenditree/root-seed:latest \
-        sh -c "mongorestore mongodb://root-seed:27017 \
-                    --username root \
-                    --password root \
-                    --authenticationDatabase admin \
-                    --nsInclude='serenditree.*' \
-                    --archive=/backup/seed-backup.gz \
-                    --gzip \
-                    --preserveUUID \
-                    --drop"
 }

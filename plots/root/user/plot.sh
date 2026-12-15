@@ -24,9 +24,16 @@ if [[ " $* " =~ " build " ]]; then
     [[ -n "$_ARG_DRYRUN" ]] && exit 0
     _CONTAINER_REF=$(buildah from --pull $_ST_FROM_ROOT_USER)
 
-    buildah add --chown 1001:0 $_CONTAINER_REF ./rc/0.0.1-init.sql /docker-entrypoint-initdb.d/
-    # Removes preconfigured entrypoint-volumes to avoid anonymous local volumes.
+    # Same roles as the remote cluster.
+    buildah add --chown 1001:0 $_CONTAINER_REF ./rc/0.0.0-init.sql /docker-entrypoint-initdb.d/
+    # The schema is shared with the chart.
+    buildah add --chown 1001:0 $_CONTAINER_REF \
+        ${_ST_HOME_TRUNK}/charts/root/user/resources/0.0.1-init.sql /docker-entrypoint-initdb.d/
+
     buildah config \
+        --env POSTGRES_USER=postgres \
+        --env POSTGRES_PASSWORD=postgres \
+        --env POSTGRES_DB=serenditree \
         --volume $_VOLUME_DST \
         --port $_EXPOSE \
         $_CONTAINER_REF
@@ -46,11 +53,10 @@ elif [[ " $* " =~ " up " ]] && [[ -z "$_ST_CONTEXT_CLUSTER" ]]; then
         --log-level $_ST_LOG_LEVEL \
         --pod $_ST_POD \
         --name $_CONTAINER \
-        --env POSTGRES_PASSWORD=root \
         $([[ -z "$_ARG_INTEGRATION" ]] && echo --volume ${_VOLUME_SRC}:${_VOLUME_DST}) \
         --health-interval 3s \
         --health-retries 1 \
-        --health-cmd 'pg_isready -U user -d serenditree -h 127.0.0.1 -p 5432' \
+        --health-cmd 'pg_isready -U serenditree -d serenditree -h 127.0.0.1 -p 5432' \
         --detach \
         ${_IMAGE}:${_TAG}
 fi

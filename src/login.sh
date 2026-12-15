@@ -105,7 +105,7 @@ function sc_login_db() {
                 kill $_pid
             fi
         else
-            sc_login_psql "postgresql://user:user@localhost:8085/serenditree"
+            sc_login_psql "postgresql://serenditree:serenditree@localhost:8085/serenditree"
         fi
         ;;
     seed)

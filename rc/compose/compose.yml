@@ -85,7 +85,7 @@ services:
     volumes:
       - root-user:/var/lib/postgresql
     healthcheck:
-      test: pg_isready -U user -d serenditree -h 127.0.0.1 -p 5432
+      test: pg_isready -U serenditree -d serenditree -h 127.0.0.1 -p 5432
 
   root-seed:
     image: localhost/serenditree/root-seed:latest
