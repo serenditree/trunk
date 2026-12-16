@@ -28,24 +28,27 @@ function sc_helm_pull_sub() {
     local -r _chart=$1
     local -r _pattern=$2
     local -r _destination="./charts"
+    local -r _attempts=3
 
     if grep -Eq '^dependencies:' "$_chart" && grep -Eq "$_pattern" "$_chart"; then
         pushd "$(dirname "$_chart")" &>/dev/null || exit 1
         rm -rf $_destination
         mkdir $_destination
         while read -r _name _repo _version; do
-            if [[ "$_repo" =~ ^oci:// ]]; then
-                # OCI registry
-                helm pull "${_repo}/${_name}" --version "$_version" --destination $_destination &>/dev/null
-            else
-                # Index-based repo
-                helm pull "$_name" --repo "$_repo" --version "$_version" --destination $_destination
-            fi
+            local _source=("$_name" --repo "$_repo") # Index-based repo
+            [[ "$_repo" =~ ^oci:// ]] && _source=("${_repo}/${_name}") # OCI registry
 
-            if [[ $? -eq 0 ]]; then
+            local _output _status=1 _attempt=0
+            while [[ $_status -ne 0 ]] && ((_attempt++ < _attempts)); do
+                ((_attempt > 1)) && sleep $(((_attempt - 1) * 2))
+                _output=$(helm pull "${_source[@]}" --version "$_version" --destination $_destination 2>&1)
+                _status=$?
+            done
+
+            if [[ $_status -eq 0 ]]; then
                 echo "Pulled ${_BOLD}${_name}:${_version}${_NORMAL} for ${_chart}."
             else
-                echo "${_BOLD}Error${_NORMAL}: Could not pull ${_name}:${_version} for ${_chart}."
+                echo "${_BOLD}Error${_NORMAL}: Could not pull ${_name}:${_version} for ${_chart}: $_output"
             fi
         done < <(sed -En 's/[- ]+(name|repository|version): (.*)/\2/'p "$_chart" | xargs -n3)
         popd &>/dev/null || exit 1
