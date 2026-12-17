@@ -111,7 +111,10 @@ export _ST_JAVA_BUILD=${_ST_JAVA_BUILD:-jvm} # jvm|native
 export _ST_MAVEN_PACKAGE=maven-openjdk${_ST_VERSION_JAVA}
 
 _ST_DNF_OPTS="--assumeyes --noplugins --nodocs --setopt install_weak_deps=0"
+_ST_DNF_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/serenditree/dnf" # shared across builds
 _ST_DNF_OPTS_HOST="--use-host-config --setopt *.countme=false "
+_ST_DNF_OPTS_HOST+="--setopt cachedir=$_ST_DNF_CACHE --setopt system_cachedir=$_ST_DNF_CACHE "
+_ST_DNF_OPTS_HOST+="--disablerepo=* --enablerepo=fedora,updates,nodesource-nodejs "
 _ST_DNF_OPTS_HOST+="--releasever $_ST_VERSION_FEDORA $_ST_DNF_OPTS"
 _ST_DNF_HOST="env HOME=${_ST_HOME_TRUNK}/rc/config/rpm dnf"
 export _ST_DNF_OPTS _ST_DNF_OPTS_HOST _ST_DNF_HOST

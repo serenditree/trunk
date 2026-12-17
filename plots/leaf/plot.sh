@@ -68,7 +68,6 @@ if [[ " $* " =~ " build " ]]; then
             _MOUNT_REF=$(buildah mount $_CONTAINER_REF)
             sc_heading 2 "Installing curl..."
             $_ST_DNF_HOST install --installroot ${_MOUNT_REF:?} $_ST_DNF_OPTS_HOST curl
-            $_ST_DNF_HOST clean all --installroot ${_MOUNT_REF:?} --noplugins
 
             sc_heading 2 "Disabling otel..."
             buildah config --env OTEL_ENABLED="off" $_CONTAINER_REF

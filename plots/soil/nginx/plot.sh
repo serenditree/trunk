@@ -49,7 +49,6 @@ if [[ " $* " =~ " build " ]]; then
 
     sc_heading 2 "Installing envsubst..."
     $_ST_DNF_HOST install --installroot ${_MOUNT_REF:?} $_ST_DNF_OPTS_HOST gettext-envsubst tee
-    $_ST_DNF_HOST clean all --installroot ${_MOUNT_REF:?} --noplugins
 
     sc_heading 2 "Adding build artifacts..."
     buildah config --workingdir $_ST_CONTAINER_ROOT $_CONTAINER_REF

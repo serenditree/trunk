@@ -28,7 +28,6 @@ if [[ " $* " =~ " build " ]]; then
         _MOUNT_REF=$(buildah mount $_CONTAINER_REF)
 
         $_ST_DNF_HOST install --installroot ${_MOUNT_REF:?} $_ST_DNF_OPTS_HOST nodejs curl ca-certificates
-        $_ST_DNF_HOST clean all --installroot ${_MOUNT_REF:?} --noplugins
 
         buildah run $_CONTAINER_REF -- mkdir -pv $_ST_CONTAINER_ROOT
 
@@ -47,7 +46,6 @@ if [[ " $* " =~ " build " ]]; then
         _MOUNT_REF=$(buildah mount $_CONTAINER_REF)
 
         $_ST_DNF_HOST install --installroot ${_MOUNT_REF:?} $_ST_DNF_OPTS_HOST yarnpkg
-        $_ST_DNF_HOST clean all --installroot ${_MOUNT_REF:?} --noplugins
 
         buildah run $_CONTAINER_REF -- yarn global add @angular/cli@${_ST_VERSION_ANGULAR} sass-migrator
         buildah run $_CONTAINER_REF -- mkdir -pv "$_VOLUME_DST"

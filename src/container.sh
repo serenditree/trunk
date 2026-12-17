@@ -76,7 +76,6 @@ function sc_image_upgrade() {
             ;;
         "dnf-host")
             $_ST_DNF_HOST distro-sync --installroot ${_reference:?} $_ST_DNF_OPTS_HOST
-            $_ST_DNF_HOST clean all --installroot ${_reference:?} --noplugins
             ;;
         "apt")
             buildah run --user 0:0 $_reference -- apt update
