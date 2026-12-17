@@ -10,14 +10,9 @@ CREATE TABLE IF NOT EXISTS "Meta" (
     CONSTRAINT unique_meta_key UNIQUE (key)
 );
 
-INSERT INTO "Meta" (key, value)
-VALUES ('version', '0.0.1')
-ON CONFLICT (key) DO UPDATE
-SET value    = '0.0.1',
-    modified = CURRENT_TIMESTAMP;
-
 SELECT *
-FROM "Meta";
+FROM "Meta"
+LIMIT 10;
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- USER
