@@ -56,7 +56,18 @@ spec:
     type: Global
     global:
       rules:
-        - limit:
+        - clientSelectors:
+            - sourceCIDR:
+                type: Distinct
+                value: 0.0.0.0/0
+          limit:
+            requests: 10
+            unit: Second
+        - clientSelectors:
+            - sourceCIDR:
+                type: Distinct
+                value: ::/0
+          limit:
             requests: 10
             unit: Second
 {{- end }}
@@ -112,7 +123,19 @@ spec:
     type: Global
     global:
       rules:
-        - limit:
+        # One limit per client address: without a selector all clients share one.
+        - clientSelectors:
+            - sourceCIDR:
+                type: Distinct
+                value: 0.0.0.0/0
+          limit:
+            requests: 1
+            unit: Day
+        - clientSelectors:
+            - sourceCIDR:
+                type: Distinct
+                value: ::/0
+          limit:
             requests: 1
             unit: Day
 {{- end }}

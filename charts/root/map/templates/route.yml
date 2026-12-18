@@ -53,7 +53,18 @@ spec:
     type: Global
     global:
       rules:
-        - limit:
+        - clientSelectors:
+            - sourceCIDR:
+                type: Distinct
+                value: 0.0.0.0/0
+          limit:
+            requests: 42
+            unit: Second
+        - clientSelectors:
+            - sourceCIDR:
+                type: Distinct
+                value: ::/0
+          limit:
             requests: 42
             unit: Second
 {{- end }}
