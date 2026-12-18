@@ -9,8 +9,9 @@ metadata:
 spec:
   retentionPolicy: {{ .Values.rootUser.s3.retention | quote }}
   configuration:
-    endpointURL: https://serenditree-backup-user.sos-{{ .Values.global.zone.storage1 }}.exo.io
-    destinationPath: s3://cnpg
+    endpointURL: https://sos-{{ .Values.global.zone.storage1 }}.exo.io
+    destinationPath: s3://serenditree-backup-user/cnpg
+    s3AddressingStyle: virtual
     s3Credentials:
       accessKeyId:
         key: ACCESS_KEY_ID
