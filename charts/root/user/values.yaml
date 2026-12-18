@@ -21,3 +21,5 @@ rootUser:
   s3:
     objectStore: root-user-backup
     secretRef: root-user-backup
+    retention: 7d
+    schedule: "0 0 3 * * *"
