@@ -2,7 +2,7 @@ import {Httpx} from './httpx.js';
 import {check, fail, group, sleep} from 'k6';
 import faker from 'k6/x/faker';
 import {Rate} from 'k6/metrics';
-import {randomOption, randomSeed, randomTiles, randomUser, SeedFilter, ST_HEADERS, ST_SORTING} from './data.js';
+import {randomOption, randomSeed, randomTiles, randomUser, SeedFilter, ST_HEADERS, ST_SESSION_COOKIE, ST_SORTING} from './data.js';
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // INIT
@@ -86,7 +86,7 @@ export function setup() {
     console.log(`Created user [${username}] with ID [${userId}] and password [${password}]`);
 
     return {
-        authorization: signUpResponse.headers['Authorization'],
+        authorization: signUpResponse.cookies[ST_SESSION_COOKIE][0].value,
         userId: userId,
         username: username,
         password: password

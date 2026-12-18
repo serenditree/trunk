@@ -23,6 +23,8 @@ const DACH_SOUTH_WEST = {
     lat: 47.3
 };
 
+export const ST_SESSION_COOKIE = '__Host-st-session';
+
 const ST_HEADERS_PREFIX = 'X-St-'
 
 export const ST_HEADERS = {
