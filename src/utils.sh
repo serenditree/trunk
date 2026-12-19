@@ -125,7 +125,8 @@ function sc_completion() {
     )"
     export _CHARTS="$(sc_helm_charts | awk '{print $1}' | sort | xargs)"
 
-    envsubst '$_LOCAL $_CLUSTER $_LONG $_SHORT $_SERVICES $_CHARTS' <"${_ST_HOME_TRUNK}/rc/templates/completion-template.sh" |
+    local -r _template="${_ST_HOME_TRUNK}/rc/templates/completion-template.sh"
+    envsubst '$_LOCAL $_CLUSTER $_LONG $_SHORT $_SERVICES $_CHARTS' <"$_template" |
         sudo tee /etc/bash_completion.d/sc
 }
 export -f sc_completion

@@ -24,6 +24,10 @@ resource "exoscale_iam_role" "serenditree_backup" {
             action     = "deny"
           },
           {
+            expression = "operation == 'head-bucket'"
+            action     = "allow"
+          },
+          {
             expression = "operation.matches('^[^-]+-object.*')"
             action     = "allow"
           }

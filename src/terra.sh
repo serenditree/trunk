@@ -108,7 +108,7 @@ function sc_terra_storage_run() {
 # Provisions buckets, replication and bucket-scoped IAM credentials.
 function sc_terra_storage_up() {
     sc_heading 1 "Initializing storage"
-    sc_login_aws
+    sc_terra_credentials
     sc_terra_state_bucket
     if [[ -n "$_ARG_INIT" ]]; then
         rm -rf "${_ST_STORAGE_HOME}/"{terraform*,.terraform}
@@ -118,7 +118,7 @@ function sc_terra_storage_up() {
         -upgrade=true
 
     sc_heading 1 "Planing storage"
-    sc_terra_storage_run plan -out "$_ST_STORAGE_PLAN"
+    sc_terra_storage_run plan -out "$_ST_STORAGE_PLAN" || return 1
 
     if [[ -z "$_ARG_DRYRUN" ]]; then
         sc_heading 1 "Applying storage plan"
@@ -131,6 +131,7 @@ function sc_terra_storage_up() {
 # Destroys storage resources. Buckets are not force-destroyed, so non-empty buckets survive.
 function sc_terra_storage_down() {
     sc_prompt "Destroy storage resources?" &&
+        sc_terra_credentials &&
         sc_terra_storage_run destroy -auto-approve
 }
 
@@ -331,6 +332,35 @@ function sc_terra_down_volumes() {
         </tmp/serenditree-pv
 }
 
+# Deletes cnpg archives. A new cluster has a new system ID and refuses to archive into a non-empty archive.
+# Development clusters are restored from pgdump.
+function sc_terra_down_archive() {
+    local -r _user_backup="serenditree-backup-user"
+    local _bucket _zone _objects
+    for _target in "${_user_backup} ${_ST_ZONE_STORAGE_1}" "${_user_backup}-replica ${_ST_ZONE_STORAGE_2}"; do
+        read -r _bucket _zone <<<"$_target"
+        echo "Deleting cnpg/ in ${_bucket}..."
+        while _objects=$(
+            aws s3api list-object-versions \
+                --endpoint-url "https://sos-${_zone}.exo.io" \
+                --region "$_zone" \
+                --bucket "$_bucket" \
+                --prefix cnpg/ \
+                --output json |
+                jq -c '{Objects: [(.Versions[]?, .DeleteMarkers[]?) | {Key, VersionId}][:1000], Quiet: true}'
+        ) && [[ "$(jq '.Objects | length' <<<"$_objects")" -gt 0 ]]; do
+            aws s3api delete-objects \
+                --endpoint-url "https://sos-${_zone}.exo.io" \
+                --region "$_zone" \
+                --bucket "$_bucket" \
+                --bypass-governance-retention \
+                --delete "$_objects" \
+                --output json |
+                jq -e '(.Errors // []) | length == 0' >/dev/null || return 1
+        done
+    done
+}
+
 # Removes all resources that were create during setup.
 function sc_terra_down() {
     sc_login_aws
@@ -356,4 +386,8 @@ function sc_terra_down() {
 
     sc_prompt "Delete volumes?" &&
         sc_terra_down_volumes
+
+    # TODO avoid in prod
+    sc_prompt "Delete database archive (CNPG)?" &&
+        sc_terra_down_archive
 }
