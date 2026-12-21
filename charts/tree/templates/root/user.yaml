@@ -23,6 +23,8 @@ spec:
           value: {{ .Values.global.context }}
         - name: global.zone.storage1
           value: {{ .Values.global.zone.storage1 | quote }}
+        - name: rootUser.s3.retention
+          value: "{{ .Values.global.retention.userWal }}d"
   destination:
     server: {{ .Values.global.destinationServer }}
     namespace: {{ .Values.rootUser.namespace }}

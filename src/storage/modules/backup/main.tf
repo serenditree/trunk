@@ -1,10 +1,6 @@
 ########################################################################################################################
 # Backup
 ########################################################################################################################
-locals {
-  retention_days = 3
-}
-
 resource "aws_s3_bucket" "serenditree_backup" {
   for_each = var.backup_buckets
   bucket   = each.key
@@ -20,7 +16,7 @@ resource "aws_s3_bucket_object_lock_configuration" "serenditree_backup_object_lo
   rule {
     default_retention {
       mode = "GOVERNANCE"
-      days = local.retention_days
+      days = var.retention_days
     }
   }
 }
@@ -47,7 +43,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "serenditree_backup_lifecycle" 
     }
 
     noncurrent_version_expiration {
-      noncurrent_days = local.retention_days
+      noncurrent_days = var.retention_days
     }
 
     expiration {

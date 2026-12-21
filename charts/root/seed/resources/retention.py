@@ -9,8 +9,8 @@ import requests
 class Retention(object):
     def __init__(self):
         self.snapshots = os.getenv('SNAPSHOT_REPOSITORY')
+        self.snapshot_retention = int(os.getenv('SNAPSHOT_RETENTION_DAYS'))
         self.snapshot_time_format = '%Y-%m-%dT%H:%M:%S.%fZ'
-        self.snapshot_retention = 7
 
     def apply(self):
         snapshots = requests.get(f'{self.snapshots}/_all').json()['snapshots']

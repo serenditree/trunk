@@ -48,6 +48,8 @@ spec:
               env:
                 - name: SNAPSHOT_REPOSITORY
                   value: {{ .Values.rootSeed.backup.endpoint }}
+                - name: SNAPSHOT_RETENTION_DAYS
+                  value: {{ .Values.rootSeed.backup.retentionDays | quote }}
               command:
                 - /bin/sh
                 - -c

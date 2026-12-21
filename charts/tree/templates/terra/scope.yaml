@@ -24,6 +24,12 @@ spec:
           value: {{ .Values.global.wait | quote }}
         - name: global.wave
           value: {{ .Values.terraScope.wave | quote }}
+        - name: victoria-metrics-k8s-stack.vlsingle.spec.retentionPeriod
+          value: "{{ .Values.global.retention.logs }}d"
+        - name: victoria-metrics-k8s-stack.vtsingle.spec.retentionPeriod
+          value: "{{ .Values.global.retention.traces }}d"
+        - name: victoria-metrics-k8s-stack.vmsingle.spec.retentionPeriod
+          value: "{{ .Values.global.retention.metrics }}d"
   destination:
     server: {{ .Values.global.destinationServer }}
     namespace: {{ .Values.terraScope.namespace }}

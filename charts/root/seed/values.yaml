@@ -9,6 +9,7 @@ rootSeed:
   backup:
     endpoint: http://root-seed:9200/_snapshot/seed-backup
     retention: root-seed-backup-retention
+    retentionDays: ~
   s3:
     endpoint: ~
     region: ~

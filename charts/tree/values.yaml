@@ -13,6 +13,13 @@ global:
     compute1: ~
     storage1: ~
     storage2: ~
+  retention:        # Retention of personal data in days.
+    userDump: 7     # Retention of dumps of root-user (PostgreSQL pgdump)
+    userWal: 7      # Point-in-time recovery window of root-user (CNPG base backups and WAL)
+    seedSnapshot: 7 # Snapshots of root-seed (OpenSearch)
+    logs: 7         # VictoriaLogs (terra-scope)
+    traces: 7       # VictoriaTraces (terra-scope); may contain client IPs
+    metrics: 7      # VictoriaMetrics (terra-scope)
   revision: "dev"
   argocdNamespace: "terra-argocd"
   destinationServer: "https://kubernetes.default.svc"

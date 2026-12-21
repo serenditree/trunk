@@ -49,6 +49,7 @@ resource "aws_s3_bucket" "serenditree_data" {
 ########################################################################################################################
 locals {
   replica_suffix = "replica"
+  retention = yamldecode(file("${path.module}/../../charts/tree/values.yaml")).global.retention
 }
 
 module "serenditree_backup" {
@@ -59,6 +60,7 @@ module "serenditree_backup" {
 
   backup_buckets   = var.storage_backup
   backup_lifecycle = var.storage_backup_lifecycle
+  retention_days   = local.retention.userDump
 }
 
 module "serenditree_backup_replica" {
@@ -69,6 +71,7 @@ module "serenditree_backup_replica" {
 
   backup_buckets   = toset([for id, bucket in var.storage_backup : "${bucket}-${local.replica_suffix}"])
   backup_lifecycle = var.storage_backup_lifecycle
+  retention_days   = local.retention.userDump
 }
 
 resource "aws_s3_bucket_replication_configuration" "serenditree_backup_replication" {
