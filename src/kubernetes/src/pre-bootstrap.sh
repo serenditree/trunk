@@ -2,8 +2,14 @@
 ########################################################################################################################
 # Patch storage class
 ########################################################################################################################
+BINDING_MODE=$(kubectl get storageclass exoscale-sbs --output jsonpath='{.volumeBindingMode}')
+if [[ "$BINDING_MODE" != "WaitForFirstConsumer" ]]; then
+    kubectl get storageclass exoscale-sbs --output json |
+        jq  'del(.metadata.uid, .metadata.resourceVersion, .metadata.creationTimestamp, .metadata.managedFields) |
+            .volumeBindingMode = "WaitForFirstConsumer"' |
+        kubectl replace --force --filename -
+fi
 kubectl patch storageclass exoscale-sbs \
-    --namespace kube-system \
     --patch '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
 ########################################################################################################################
 # Install extracted CRDs
