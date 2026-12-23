@@ -4,22 +4,22 @@ import faker from 'k6/x/faker';
 // CONST
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 export const NORTH_EAST = {
-    lng: 16.450465545555687,
+    lon: 16.450465545555687,
     lat: 48.22369800478231
 };
 
 export const SOUTH_WEST = {
-    lng: 16.269362792869856,
+    lon: 16.269362792869856,
     lat: 48.193954482542836
 };
 
 const DACH_NORTH_EAST = {
-    lng: 14.0,
+    lon: 14.0,
     lat: 54.0
 };
 
 const DACH_SOUTH_WEST = {
-    lng: 7.0,
+    lon: 7.0,
     lat: 47.3
 };
 
@@ -95,7 +95,7 @@ export function randomSeed() {
     return JSON.stringify({
         'polls': randomPoll(true),
         'location': {
-            'lng': faker.numbers.float32Range(SOUTH_WEST.lng, NORTH_EAST.lng),
+            'lon': faker.numbers.float32Range(SOUTH_WEST.lon, NORTH_EAST.lon),
             'lat': faker.numbers.float32Range(SOUTH_WEST.lat, NORTH_EAST.lat)
         },
         'title': faker.word.loremIpsumSentence(faker.numbers.intRange(1, 4)).replace('.', ''),
@@ -119,8 +119,8 @@ export function randomTiles(count) {
         const zoom = faker.numbers.intRange(10, 14);
 
         const tileN = Math.pow(2, zoom);
-        const xMin = Math.floor((DACH_SOUTH_WEST.lng + 180) / 360 * tileN);
-        const xMax = Math.floor((DACH_NORTH_EAST.lng + 180) / 360 * tileN);
+        const xMin = Math.floor((DACH_SOUTH_WEST.lon + 180) / 360 * tileN);
+        const xMax = Math.floor((DACH_NORTH_EAST.lon + 180) / 360 * tileN);
         const radMin = DACH_SOUTH_WEST.lat * Math.PI / 180;
         const radMax = DACH_NORTH_EAST.lat * Math.PI / 180;
         const yMax = Math.floor((1 - Math.log(Math.tan(radMin) + 1 / Math.cos(radMin)) / Math.PI) / 2 * tileN);
@@ -146,8 +146,8 @@ export function SeedFilter() {
 
     this.setBounds = function () {
         filter['bounds'] = {
-            '_sw': SOUTH_WEST,
-            '_ne': NORTH_EAST
+            'southWest': SOUTH_WEST,
+            'northEast': NORTH_EAST
         };
         return this;
     }
