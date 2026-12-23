@@ -531,6 +531,7 @@ source ./src/cluster.sh
 source ./src/compose.sh
 source ./src/container.sh
 source ./src/context.sh
+source ./src/data.sh
 source ./src/git.sh
 source ./src/helm.sh
 source ./src/login.sh
@@ -556,7 +557,7 @@ function sc_help() {
     printf '\t%-20s%s\n\n' "down [svc]:" "Stops local stack or single containers. $_options"
 
     printf '\t%-20s%s\n' "build [svc]:" "Builds all or individual images."
-    printf '\t%-20s%s\n' "backup:" "Backup local databases."
+    printf '\t%-20s%s\n' "backup:" "Backup local databases or fetch remote backups. [--local]"
     printf '\t%-20s%s\n' "charts:" "Prints charts information."
     printf '\t%-20s%s\n' "completion:" "Adds bash-completion script to /etc/bash_completion.d/. [--all]"
     printf '\t%-20s%s\n' "compose [--] <cmd>:" "Run podman compose commands."
@@ -652,9 +653,9 @@ build)
 backup)
     if [[ -n "$_ARG_HELP" ]]; then
         sc_heading 2 "sc backup"
-        echo "Backup local databases to ~/Downloads/backup. [--compose]"
+        echo "Backs up local databases or fetches remote backups to ~/Downloads/Serenditree. [--local]"
     else
-        sc_pod_data_backup
+        sc_data_backup
     fi
     ;;
 charts)
@@ -863,7 +864,7 @@ restore)
         sc_heading 2 "sc restore"
         echo "Restores local databases from remote (or local) data. [--local] [--compose]"
     else
-        sc_pod_data_restore
+        sc_data_restore
     fi
     ;;
 rotate)

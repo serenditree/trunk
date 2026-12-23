@@ -203,7 +203,7 @@ export _ST_STORAGE_PLAN="${_ST_STORAGE_HOME}/serenditree-storage.tfplan"
 ########################################################################################################################
 if [[ -z "$_ST_CONTEXT_TKN" ]] &&
     podman pod exists "pod_${_ST_POD}" &&
-    [[ $_ARG_COMMAND =~ ^(down|logs|log)$ ]]
+    [[ $_ARG_COMMAND =~ ^(backup|restore|down|logs|log)$ ]]
 then
     export _ARG_COMPOSE=on
 fi

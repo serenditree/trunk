@@ -47,11 +47,6 @@ elif [[ " $* " =~ " up " ]] && [[ -z "$_ST_CONTEXT_CLUSTER" ]]; then
         --pod $_ST_POD \
         --name ${_CONTAINER} \
         --env-file ./plot.env \
-        --env "S3_ACCESS_KEY=$(pass serenditree/iam/backup-seed.access)" \
-        --env "S3_SECRET_KEY=$(pass serenditree/iam/backup-seed.secret)" \
-        --env "s3.client.default.endpoint=https://sos-${_ST_ZONE_STORAGE_1}.exo.io" \
-        --env "s3.client.default.region=${_ST_ZONE_STORAGE_1}" \
-        --volume ./rc/init.sh:/docker-entrypoint-initdb.d/init.sh:Z \
         $([[ -z "$_ARG_INTEGRATION" ]] && echo --volume ${_VOLUME_SRC}:${_VOLUME_DST}:Z) \
         --health-cmd "curl http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=1s" \
         --health-interval 3s \

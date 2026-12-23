@@ -80,8 +80,6 @@ services:
     restart: unless-stopped
     ports:
       - "8085:5432"
-    environment:
-      - POSTGRES_PASSWORD=root
     volumes:
       - root-user:/var/lib/postgresql
     healthcheck:
