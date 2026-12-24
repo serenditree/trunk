@@ -60,8 +60,21 @@ argo-cd:
             - CiliumIdentity
             - CiliumEndpoint
             - CiliumEndpointSlice
-      resource.customizations.health.monitoring.coreos.com_Prometheus: |
+      resource.customizations.health.PersistentVolumeClaim: |
         hs = {}
-        hs.status = "Healthy"
-        hs.message = "Health check disabled"
+        local phase = obj.status ~= nil and obj.status.phase or "Pending"
+        local annotations = obj.metadata.annotations or {}
+        if phase == "Bound" then
+          hs.status = "Healthy"
+          hs.message = "Bound"
+        elseif phase == "Lost" then
+          hs.status = "Degraded"
+          hs.message = "Lost"
+        elseif annotations["volume.kubernetes.io/selected-node"] == nil then
+          hs.status = "Healthy"
+          hs.message = "Waiting for first consumer"
+        else
+          hs.status = "Progressing"
+          hs.message = "Provisioning"
+        end
         return hs
