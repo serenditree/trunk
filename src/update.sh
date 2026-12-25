@@ -16,6 +16,18 @@ function sc_update_echo {
     echo -e "current: ${_current}\nlatest: ${_latest}${_NORMAL}" | column -t
 }
 
+# Prints the highest stable release version of a GitHub repository. The releases/latest endpoint is not reliable for
+# projects that maintain several release lines because it may return a more recently published backport.
+# $1: Repository (owner/name).
+function sc_update_github_latest() {
+    local -r _repo=$1
+
+    curl -s "https://api.github.com/repos/${_repo}/releases?per_page=100" |
+        jq -r '.[] | select((.draft or .prerelease) | not) | .tag_name | select(test("^v?[0-9]+([.][0-9]+)*$"))' |
+        sort -V |
+        tail -n 1
+}
+
 # Updates versions defined in env.sh
 # $1: Name of the component to update.
 # $2: Current version.
@@ -192,7 +204,7 @@ function sc_update_kustomize() {
             if [[ -z "${_checked[$_repo]}" ]]; then
                 _checked[$_repo]=true
                 sc_heading 2 "https://github.com/$_repo"
-                local _latest=$(curl -s "https://api.github.com/repos/${_repo}/releases/latest" | jq -r '.tag_name')
+                local _latest=$(sc_update_github_latest "$_repo")
                 if [[ -z "$_ARG_YES" ]]; then
                     sc_update_echo "$_current" "$_latest"
                 else
