@@ -124,6 +124,10 @@ resource "helm_release" "terra_scale" {
 
   set = [
     {
+      name  = "global.zone.compute1"
+      value = var.zone_compute_1
+    },
+    {
       name  = "terraScale.karpenter"
       value = "true"
     },

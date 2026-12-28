@@ -21,7 +21,9 @@ spec:
             - "standard.medium"
             - "standard.large"
         - key: "topology.csi.exoscale.com/zone"
-          operator: Exists
+          operator: In
+          values:
+            - {{ .Values.global.zone.compute1 | quote }}
       expireAfter: Never
       startupTaints:
         - key: node.cilium.io/agent-not-ready
@@ -56,7 +58,9 @@ spec:
           values:
             - "standard.large"
         - key: "topology.csi.exoscale.com/zone"
-          operator: Exists
+          operator: In
+          values:
+            - {{ .Values.global.zone.compute1 | quote }}
       expireAfter: Never
       taints:
         - key: serenditree.io/node-taint
