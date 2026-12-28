@@ -51,7 +51,7 @@ function sc_data_backup_user() {
                 --quote-all-identifiers \
                 --no-password |
                 gzip > /backup/user-backup.gz"
-    ls -lsh "${_SC_DATA_HOME_USER}/user-backup.gz"
+    ls -lsh "${_SC_DATA_HOME_USER}"
 }
 
 # Creates and exports a snapshot of root-seed.
@@ -67,7 +67,7 @@ function sc_data_backup_seed() {
     # Register
     sc_data_seed_curl "$_container" \
         --request PUT "$_SC_DATA_SEED_SNAPSHOTS" \
-        --data "{\"type\":\"fs\",\"settings\":{\"location\":\"${_SC_DATA_SEED_REPO}\"}}"
+        --data "{\"type\":\"fs\",\"settings\":{\"location\":\"${_SC_DATA_SEED_REPO}\"}}" >/dev/null
 
     # Snapshot
     local -r _snapshot="seed-backup-$(date +%Y%m%d%H%M)"
@@ -79,29 +79,34 @@ function sc_data_backup_seed() {
     # Export
     rm -rf "$_SC_DATA_HOME_SEED"
     podman cp "${_container}:${_SC_DATA_SEED_REPO}" "$_SC_DATA_HOME_SEED"
+    ls -lsh "${_SC_DATA_HOME_SEED}"
 }
 
 ########################################################################################################################
 # SUB RESTORE
 ########################################################################################################################
-# Restores root-user from the pg_dump.
+# Restores root-user from the pg_dump. Existing data is replaced in a single transaction and kept on failure.
 # $1: Directory containing the dump.
 # shellcheck disable=SC2046
 function sc_data_restore_user() {
     sc_heading 1 "Restoring root-user..."
     local -r _dump=$1
-    local _select
-    for _table in User Poll PollOption FenceRecord FenceIdRecord; do
-        _select+="echo 'SELECT COUNT(*) FROM \"${_table}\";' | tee /dev/stderr | psql &&
-                  echo 'SELECT * FROM \"${_table}\" LIMIT 42;' | tee /dev/stderr | psql &&"
-    done
-    podman run --rm --name pgrestore $(sc_data_user_pod) --volume "${_dump}:/backup:Z" \
+    podman run --rm --name pgrestore $(sc_data_user_pod) \
+        --volume "${_dump}:/backup:Z" \
+        --volume "${_ST_HOME_TRUNK}/rc/query:/query:ro,z" \
         --env PGUSER=postgres \
         --env PGPASSWORD=postgres \
         --env PGDATABASE=serenditree \
         --env PGHOST=root-user \
         localhost/serenditree/root-user:latest \
-        sh -c "gunzip < /backup/user-backup.gz | psql >/dev/null && ${_select% &&}"
+        sh -c "gunzip -t /backup/user-backup.gz &&
+                gunzip < /backup/user-backup.gz |
+                psql \
+                    --set ON_ERROR_STOP=1 \
+                    --single-transaction \
+                    --file /query/user-truncate.sql \
+                    --file - >/dev/null &&
+                psql --file /query/user-stats.sql"
 }
 
 # Restores root-seed from the latest snapshot.
@@ -112,7 +117,6 @@ function sc_data_restore_seed() {
     local -r _container=$(sc_data_seed_container)
 
     # Cleanup
-    echo "Deleting registered snapshot repository..."
     sc_data_seed_curl "$_container" --request DELETE "$_SC_DATA_SEED_SNAPSHOTS" >/dev/null
     podman exec --user root "$_container" rm -rf "$_SC_DATA_SEED_REPO"
 
@@ -123,7 +127,7 @@ function sc_data_restore_seed() {
     # Register
     sc_data_seed_curl "$_container" \
         --request PUT "$_SC_DATA_SEED_SNAPSHOTS" \
-        --data "{\"type\":\"fs\",\"settings\":{\"location\":\"${_SC_DATA_SEED_REPO}\",\"readonly\":true}}"
+        --data "{\"type\":\"fs\",\"settings\":{\"location\":\"${_SC_DATA_SEED_REPO}\",\"readonly\":true}}" >/dev/null
 
     # Restore
     local -r _latest=$(
@@ -139,7 +143,7 @@ function sc_data_restore_seed() {
     # Result
     echo "Documents restored:"
     for _index in seed garden; do
-        echo "${_index}: $(sc_data_seed_curl "$_container" "http://localhost:9200/${_index}/_count" | jq .count)"
+        echo "${_index}s: $(sc_data_seed_curl "$_container" "http://localhost:9200/${_index}/_count" | jq .count)"
     done
 }
 
