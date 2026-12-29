@@ -9,6 +9,10 @@ spec:
     type: Kubernetes
     kubernetes:
       envoyDeployment:
+        # The load balancer only targets the root node-pool, not the nodes of karpenter.
+        pod:
+          nodeSelector:
+            serenditree.io/node-role: root
         container:
           resources:
             requests:
@@ -28,7 +32,12 @@ spec:
                 type: Utilization
             type: Resource
       envoyService:
+        # Preserves client addresses, which the rate limits are based on.
+        externalTrafficPolicy: Local
         annotations:
+          # Nodes without a pod drop traffic. They answer the health check with 503, but accept its TCP connections.
+          service.beta.kubernetes.io/exoscale-loadbalancer-service-healthcheck-mode: 'http'
+          service.beta.kubernetes.io/exoscale-loadbalancer-service-healthcheck-uri: '/healthz'
           service.beta.kubernetes.io/exoscale-loadbalancer-service-strategy: 'round-robin'
           service.beta.kubernetes.io/exoscale-loadbalancer-external: 'true'
           service.beta.kubernetes.io/exoscale-loadbalancer-id: {{ .Values.terraGateway.loadBalancerID }}

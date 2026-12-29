@@ -60,6 +60,23 @@ argo-cd:
             - CiliumIdentity
             - CiliumEndpoint
             - CiliumEndpointSlice
+      # Rate limits are deployed before the routes they apply to. Without a route they have no status.
+      resource.customizations.health.gateway.envoyproxy.io_BackendTrafficPolicy: |
+        hs = {}
+        hs.status = "Healthy"
+        hs.message = "Accepted or waiting for a route"
+        local ancestors = obj.status ~= nil and obj.status.ancestors or {}
+        for _, ancestor in ipairs(ancestors) do
+          for _, condition in ipairs(ancestor.conditions or {}) do
+            local generation = condition.observedGeneration or obj.metadata.generation
+            local current = generation == obj.metadata.generation
+            if current and condition.type == "Accepted" and condition.status == "False" then
+              hs.status = "Degraded"
+              hs.message = condition.message
+            end
+          end
+        end
+        return hs
       resource.customizations.health.PersistentVolumeClaim: |
         hs = {}
         local phase = obj.status ~= nil and obj.status.phase or "Pending"

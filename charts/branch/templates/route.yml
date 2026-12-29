@@ -8,6 +8,9 @@ metadata:
   name: branch
   labels:
     {{- include "st-default-labels" . }}
+    {{- if .Values.branch.rateLimit }}
+    serenditree.io/ratelimit: branch-global
+    {{- end }}
 spec:
   parentRefs:
     - name: serenditree
@@ -39,54 +42,26 @@ spec:
             name: branch-global-ratelimit
     {{- end }}
     {{- end }}
-{{- if and .Values.branch.rateLimit (eq .Values.global.gateway "envoy") }}
----
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: BackendTrafficPolicy
-metadata:
-  name: branch
-  labels:
-    {{- include "st-default-labels" . }}
-spec:
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: branch
-  rateLimit:
-    type: Global
-    global:
-      rules:
-        - clientSelectors:
-            - sourceCIDR:
-                type: Distinct
-                value: 0.0.0.0/0
-          limit:
-            requests: 10
-            unit: Second
-        - clientSelectors:
-            - sourceCIDR:
-                type: Distinct
-                value: ::/0
-          limit:
-            requests: 10
-            unit: Second
-{{- end }}
 ########################################################################################################################
-# SIGN UP
+# SIGN UP / SIGN IN
 ########################################################################################################################
+{{- range list "sign-up" "sign-in" }}
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: sign-up
+  name: {{ . }}
   labels:
-    {{- include "st-default-labels" . }}
+    {{- include "st-default-labels" $ }}
+    {{- if $.Values.branch.rateLimit }}
+    serenditree.io/ratelimit: branch-{{ . }}
+    {{- end }}
 spec:
   parentRefs:
     - name: serenditree
       namespace: terra-gateway
   hostnames:
-    - {{ .Values.global.host }}
+    - {{ $.Values.global.host }}
   rules:
     - backendRefs:
         - group: ""
@@ -95,48 +70,17 @@ spec:
           port: 8080
           weight: 1
       matches:
+        # Not a PathPrefix: it does not match matrix parameters (sign-up;x=1), which the backend ignores. Such requests
+        # would fall back to the global route and its much higher limit.
         - path:
-            type: PathPrefix
-            value: /api/v1/user/sign-up
-{{- if .Values.branch.rateLimit }}
-{{- if eq .Values.global.gateway "traefik" }}
+            type: RegularExpression
+            value: ^/api/v1/user/{{ . }}([;/].*)?$
+{{- if and $.Values.branch.rateLimit (eq $.Values.global.gateway "traefik") }}
       filters:
         - type: ExtensionRef
           extensionRef:
             group: traefik.io
             kind: Middleware
-            name: branch-sign-up-ratelimit
-{{ else if eq .Values.global.gateway "envoy" }}
----
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: BackendTrafficPolicy
-metadata:
-  name: sign-up
-  labels:
-    {{- include "st-default-labels" . }}
-spec:
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: sign-up
-  rateLimit:
-    type: Global
-    global:
-      rules:
-        # One limit per client address: without a selector all clients share one.
-        - clientSelectors:
-            - sourceCIDR:
-                type: Distinct
-                value: 0.0.0.0/0
-          limit:
-            requests: 1
-            unit: Day
-        - clientSelectors:
-            - sourceCIDR:
-                type: Distinct
-                value: ::/0
-          limit:
-            requests: 1
-            unit: Day
+            name: branch-{{ . }}-ratelimit
 {{- end }}
 {{- end }}

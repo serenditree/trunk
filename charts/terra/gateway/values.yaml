@@ -13,21 +13,21 @@ terraGateway:
   cacheHost: ~
   rateLimits:
     - name: leaf
-      average: 10
-      burst: 10
-      period: 1s
+      requests: 10
+      unit: Second
     - name: branch-global
-      average: 10
-      burst: 10
-      period: 1s
+      requests: 10
+      unit: Second
     - name: branch-sign-up
-      average: 1
-      burst: 2
-      period: 86400s
+      requests: 1
+      burst: 2 # Default: requests. Traefik only.
+      unit: Day
+    - name: branch-sign-in
+      requests: 10
+      unit: Hour
     - name: root-map
-      average: 20
-      burst: 20
-      period: 1s
+      requests: 20
+      unit: Second
 ########################################################################################################################
 # Traefik configuration
 ########################################################################################################################
@@ -57,17 +57,33 @@ traefik:
       memory: 200Mi
   api:
     dashboard: true
+  # The load balancer only targets the root node-pool, not the nodes of karpenter.
+  nodeSelector:
+    serenditree.io/node-role: root
   ports:
     web:
       port: 80
       exposedPort: 80
       protocol: TCP
+      # Longer than the load balancer needs to detect that a node has no pod left (10s interval, 5s timeout).
+      transport:
+        lifeCycle:
+          requestAcceptGraceTimeout: 20s
     websecure:
       port: 443
       exposedPort: 443
       protocol: TCP
+      transport:
+        lifeCycle:
+          requestAcceptGraceTimeout: 20s
   service:
+    spec:
+      # Preserves client addresses, which the rate limits are based on.
+      externalTrafficPolicy: Local
     annotations:
+      # Nodes without a gateway pod drop traffic.
+      service.beta.kubernetes.io/exoscale-loadbalancer-service-healthcheck-mode: 'http'
+      service.beta.kubernetes.io/exoscale-loadbalancer-service-healthcheck-uri: '/healthz'
       service.beta.kubernetes.io/exoscale-loadbalancer-service-strategy: 'round-robin'
       service.beta.kubernetes.io/exoscale-loadbalancer-external: 'true'
       service.beta.kubernetes.io/exoscale-loadbalancer-id: ~

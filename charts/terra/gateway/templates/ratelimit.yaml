@@ -1,5 +1,6 @@
-{{- if .Values.terraGateway.traefik -}}
-{{- range .Values.terraGateway.rateLimits }}
+{{- $periods := dict "Second" "1s" "Minute" "60s" "Hour" "3600s" "Day" "86400s" }}
+{{- range $limit := .Values.terraGateway.rateLimits }}
+{{- if $.Values.terraGateway.traefik }}
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
@@ -8,11 +9,40 @@ metadata:
   namespace: serenditree
 spec:
   rateLimit:
-    average: {{ .average }}
-    burst: {{ .burst }}
-    period: {{ .period }}
+    average: {{ .requests }}
+    burst: {{ .burst | default .requests }}
+    period: {{ get $periods .unit | required (printf "Unknown unit of rate limit %s" .name) }}
     redis:
       endpoints:
         - {{ $.Values.terraGateway.cacheHost }}
+{{- else if $.Values.terraGateway.envoy }}
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: {{ .name }}-ratelimit
+  namespace: serenditree
+spec:
+  targetSelectors:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      matchLabels:
+        serenditree.io/ratelimit: {{ .name }}
+  rateLimit:
+    type: Global
+    global:
+      rules:
+        # One limit per client address. Without a selector all clients share one.
+        # Shared by all paths of the route, like the middleware of traefik.
+        {{- range $cidr := list "0.0.0.0/0" "::/0" }}
+        - clientSelectors:
+            - sourceCIDR:
+                type: Distinct
+                value: {{ $cidr }}
+          limit:
+            requests: {{ $limit.requests }}
+            unit: {{ $limit.unit }}
+          shared: true
+        {{- end }}
 {{- end }}
 {{- end }}
