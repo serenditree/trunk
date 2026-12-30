@@ -48,7 +48,7 @@ elif [[ " $* " =~ " up " ]] && [[ -z "$_ST_CONTEXT_CLUSTER" ]]; then
         --name ${_CONTAINER} \
         --env-file ./plot.env \
         $([[ -z "$_ARG_INTEGRATION" ]] && echo --volume ${_VOLUME_SRC}:${_VOLUME_DST}:Z) \
-        --health-cmd "curl http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=1s" \
+        --health-cmd "curl --fail 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=1s'" \
         --health-interval 3s \
         --health-retries 1 \
         --ulimit nproc=$(ulimit -u) \
