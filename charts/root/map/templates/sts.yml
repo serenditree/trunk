@@ -65,8 +65,6 @@ spec:
             - containerPort: 8080
               protocol: TCP
           env:
-            - name: OTEL_ENABLED
-              value: "on"
             - name: OTEL_HOST
               value: {{ .Values.rootMap.otlp.host | quote }}
             - name: OTEL_SERVICE

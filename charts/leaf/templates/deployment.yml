@@ -27,6 +27,9 @@ spec:
             - containerPort: 8080
               protocol: TCP
           env:
+            # Follows the sampling decision of the gateway.
+            - name: OTEL_ENABLED
+              value: "$otel_parent_sampled"
             - name: OTEL_HOST
               value: {{ .Values.leaf.otlp.host | quote }}
             - name: SERENDITREE_HSTS

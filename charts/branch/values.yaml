@@ -20,5 +20,5 @@ branch:
   shutdownTimeout: 10 # seconds
   otlp:
     endpoint: ~
-    traceRatio: 0.3
+    traceRatio: 0.5 # Only without incoming trace. External requests follow the gateway.
   oidc: []
