@@ -15,9 +15,14 @@ branch:
     - poll
   minReplicas: 1
   maxReplicas: 3
+  cpu:
+    default: 500m
+  memory:
+    default: 768Mi
+    user: 1Gi # Argon2 needs 64Mi per concurrent hash.
   waterRetention: 21
   logLevel: INFO
-  shutdownTimeout: 10 # seconds
+  shutdownTimeout: 10 # Seconds
   otlp:
     endpoint: ~
     traceRatio: 0.5 # Only without incoming trace. External requests follow the gateway.

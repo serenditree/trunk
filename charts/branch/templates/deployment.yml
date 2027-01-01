@@ -38,7 +38,7 @@ spec:
                 name: branch
           env:
             - name: JAVA_TOOL_OPTIONS
-              value: "-XX:InitialRAMPercentage=75.0 -XX:MaxRAMPercentage=75.0 -XX:MinRAMPercentage=75.0"
+              value: "-XX:InitialRAMPercentage=50.0 -XX:MaxRAMPercentage=50.0 -XX:MinRAMPercentage=50.0"
             - name: SERENDITREE_JWK_SIGNATURE
               valueFrom:
                 secretKeyRef:
@@ -88,11 +88,11 @@ spec:
                   name: root-user
           resources:
             requests:
-              cpu: 500m
-              memory: 500Mi
+              cpu: {{ get $.Values.branch.cpu $branch | default $.Values.branch.cpu.default }}
+              memory: {{ get $.Values.branch.memory $branch | default $.Values.branch.memory.default }}
             limits:
-              cpu: 500m
-              memory: 500Mi
+              cpu: {{ get $.Values.branch.cpu $branch | default $.Values.branch.cpu.default }}
+              memory: {{ get $.Values.branch.memory $branch | default $.Values.branch.memory.default }}
           livenessProbe:
             failureThreshold: 3
             initialDelaySeconds: 30
