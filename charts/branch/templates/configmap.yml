@@ -10,5 +10,7 @@ data:
   SERENDITREE_LOG_LEVEL: {{ .Values.branch.logLevel | quote }}
   SERENDITREE_SEED_RETENTION: {{ .Values.branch.waterRetention | quote }}
   QUARKUS_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: {{ .Values.branch.otlp.endpoint | quote }}
+  QUARKUS_OTEL_EXPORTER_OTLP_TRACES_PROTOCOL: "grpc"
+  QUARKUS_OTEL_TRACES_SAMPLER_ARG: {{ .Values.branch.otlp.traceRatio | quote }}
   QUARKUS_SHUTDOWN_TIMEOUT: {{ .Values.branch.shutdownTimeout | quote }}
   QUARKUS_SWAGGER_UI_ALWAYS_INCLUDE: "false"

@@ -88,7 +88,7 @@ traefik:
       service.beta.kubernetes.io/exoscale-loadbalancer-external: 'true'
       service.beta.kubernetes.io/exoscale-loadbalancer-id: ~
   tracing:
-    sampleRate: 1
+    sampleRate: 0.3
     otlp:
       enabled: true
       grpc:

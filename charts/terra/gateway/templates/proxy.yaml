@@ -43,7 +43,7 @@ spec:
           service.beta.kubernetes.io/exoscale-loadbalancer-id: {{ .Values.terraGateway.loadBalancerID }}
   telemetry:
     tracing:
-      samplingRate: 100
+      samplingRate: 30
       provider:
         backendRefs:
           - group: ''
