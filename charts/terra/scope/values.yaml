@@ -26,6 +26,11 @@ victoria-metrics-k8s-stack:
         resources:
           requests:
             storage: 50Gi
+  vmagent:
+    spec:
+      extraArgs:
+        # The metrics of the API server exceed the default of 16MiB because of the number of CRDs.
+        promscrape.maxScrapeSize: "32MB"
   prometheus-node-exporter:
     resources:
      requests:
