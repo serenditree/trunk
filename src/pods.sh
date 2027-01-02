@@ -28,7 +28,8 @@ function sc_pod_up() {
         sc_heading 1 "Creating pod"
 
         if [[ -n "${_ARG_EXPOSE}${_ARG_INTEGRATION}" ]]; then
-            local -r _expose="--publish 8085:5432 --publish 8086:9200 --publish 5601:5601 --publish 9092:9092"
+            local _expose="--publish 127.0.0.1:8085:5432 --publish 127.0.0.1:8086:9200"
+            _expose+=" --publish 127.0.0.1:5601:5601 --publish 127.0.0.1:9092:9092"
             echo "Exposing ports..."
         fi
 
@@ -38,7 +39,7 @@ function sc_pod_up() {
             --add-host root-seed:127.0.0.1 \
             --add-host root-wind:127.0.0.1 \
             --add-host branch-poll:127.0.0.1 \
-            --publish 8080-8084:8080-8084 $_expose
+            --publish 127.0.0.1:8080-8084:8080-8084 $_expose
     fi
 
     sc_plots_do "${_plots}" up
