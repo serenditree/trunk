@@ -937,18 +937,22 @@ test)
     ;;
 update)
     if [[ -n "$_ARG_HELP" ]]; then
-        sc_heading 2 "sc update [comp] [--yes] [--yes] [--all]"
+        sc_heading 2 "sc update [comp] [name...] [--yes] [--yes] [--all]"
         echo "Update components. Without specification, all components are updated or checked for latest versions."
-        printf '\n\t%-20s%s\n' "helm" "Update chart versions."
-        printf '\n\t%-20s%s' "{image* | img}" "Update base images or check for upgrades."
-        printf '\n\t%-20s%s\n' "kustomize" "Update additional kustomize deployments."
-        printf '\n\t%-20s%s\n' "crd*" "Updates custom resource definitions."
-        printf '\n\t%-20s%s' "kubernetes" "Update Kubernetes."
-        printf '\n\t%-20s%s' "{kafka}" "Update Kafka."
-        printf '\n\t%-20s%s\n' "{maven | mvn | java}" "Update maven dependencies."
-        printf '\n\t%-20s%s' "tile*" "Update Tileserver."
-        printf '\n\t%-20s%s\n' "yarn" "Update node modules."
-        printf '\n\t%-20s%s\n' "tools" "Update tools."
+        echo "Updates are applied with --yes. Some components also commit and push if it is supplied twice."
+        echo
+        printf '\t%-20s%s\n' "helm" "Update chart versions."
+        printf '\t%-20s%s\n' "crd*" "Update custom resource definitions."
+        printf '\t%-20s%s\n' "kubernetes" "Update Kubernetes."
+        printf '\t%-20s%s\n' "kustomize" "Update kustomize deployments."
+        printf '\t%-20s%s\n' "tileserver" "Update Tileserver."
+        printf '\t%-20s%s\n' "kafka" "Update Kafka."
+        printf '\t%-20s%s\n' "nginx" "Update nginx and its OpenTelemetry module."
+        printf '\t%-20s%s\n' "img [name...]" "Update all or individual images. (e.g. postgres k6)"
+        printf '\t%-20s%s\n' "mvn" "Update maven dependencies."
+        printf '\t%-20s%s\n' "yarn" "Update node modules."
+        printf '\t%-20s%s\n' "tiles" "Update map tiles. Does not need --yes. (explicit or --all)"
+        printf '\t%-20s%s\n' "tools [name...]" "Update tools: argocd exo ocp tekton. (explicit or --all)"
     else
         sc_update
     fi

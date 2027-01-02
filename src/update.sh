@@ -5,6 +5,10 @@
 ########################################################################################################################
 # shellcheck disable=SC2155
 
+########################################################################################################################
+# Utils
+########################################################################################################################
+
 # Echos current/latest versions.
 # $1: Current version.
 # $2: Latest version.
@@ -51,6 +55,10 @@ function sc_update_env() {
        sc_update_echo "$_current" "$_latest"
     fi
 }
+
+########################################################################################################################
+# Default
+########################################################################################################################
 
 # Checks helm dependency updates.
 # $1 Log file to store versions.
@@ -273,10 +281,62 @@ function sc_update_nginx() {
    done
 }
 
+# Checks for updates of the PostgreSQL image that is used by CNPG or updates it to the latest minor version. The major
+# version follows _ST_VERSION_POSTGRESQL. Major updates are never pushed because they trigger an offline upgrade.
+function sc_update_cnpg() {
+    local -r _values="${_ST_HOME_TRUNK}/charts/root/user/values.yaml"
+    local -r _image="$(yq '.rootUser.imageName' "$_values")"
+    local -r _tag="${_image##*:}"
+    local -r _current="${_tag%%-*}"
+    local -r _major="$_ST_VERSION_POSTGRESQL"
+    local -r _flavor="${_tag#"$_current"}"
+
+    # The catalog lists the latest image of each major version. Listing all tags of the registry takes much longer.
+    local -r _catalogs="https://raw.githubusercontent.com/cloudnative-pg/artifacts/main/image-catalogs"
+    local -r _versions="$(
+        curl --silent --fail "${_catalogs}/catalog${_flavor}.yaml" |
+            yq '.spec.images[].image' |
+            sed -En 's/.*:([0-9]+\.[0-9]+)-.*/\1/p' |
+            sort -V
+    )"
+    local -r _latest="$(tail -n1 <<<"$_versions")"
+    local -r _latest_minor="$(grep "^${_major}\." <<<"$_versions" | tail -n1)"
+
+    sc_heading 2 "$_image"
+    if [[ -z "$_latest_minor" ]]; then
+        echo "No version ${_major} found for ${_image}." >&2
+        return 1
+    fi
+
+    {
+        [[ "$_current" != "$_latest" ]] && echo -n "$_BOLD"
+        echo -e "current: ${_current}\nlatest-${_major}: ${_latest_minor}\nlatest: ${_latest}${_NORMAL}"
+    } | column -t
+
+    if [[ $_major -lt ${_current%%.*} ]]; then
+        echo "Downgrading cnpg from ${_current%%.*} to ${_major} is not possible." >&2
+        return 1
+    fi
+
+    if [[ -n "$_ARG_YES" ]] && [[ "$_current" != "$_latest_minor" ]]; then
+        sed -i "s%${_image}%${_image%:*}:${_latest_minor}${_flavor}%" "$_values" &&
+            echo "Updated cnpg to version ${_latest_minor}"
+        if [[ $_major -gt ${_current%%.*} ]]; then
+            echo "${_BOLD}Major update:${_NORMAL} Requires downtime and a new backup. Review and push manually!"
+        elif [[ $_ARG_YES -gt 1 ]]; then
+            echo -e "\nPushing updates..."
+            git -C "$_ST_HOME_TRUNK" commit -m "cnpg ${_latest_minor};" charts/root/user/values.yaml
+            git -C "$_ST_HOME_TRUNK" push
+        fi
+    fi
+}
+
 # Updates base images or checks for upgrades.
 # $1: Pattern for image selection.
 function sc_update_image() {
-    env | grep "_ST_FROM_" | grep -v ":latest" | sort | cut -d'=' -f2 | while read -r _image; do
+    local -r _pattern="$1"
+
+    env | grep "_ST_FROM_" | grep -v ":latest" | sort | cut -d'=' -f2 | grep -E "$_pattern" | while read -r _image; do
         sc_heading 2 "$_image"
         # get current
         local _component=
@@ -325,6 +385,10 @@ function sc_update_image() {
                 podman pull $_image
             fi
         fi
+        # postgres image of the cluster
+        if [[ $_image == *postgres* ]]; then
+            sc_update_cnpg
+        fi
     done
 }
 
@@ -363,6 +427,10 @@ function sc_update_yarn() {
     fi
     popd &>/dev/null || exit 1
 }
+
+########################################################################################################################
+# Extras (needs explicit selection)
+########################################################################################################################
 
 # Uploads tiles.
 # $1: MBTiles file.
@@ -545,6 +613,10 @@ function sc_update_tools() {
         fi
     fi
 }
+
+########################################################################################################################
+# Main
+########################################################################################################################
 
 function sc_update() {
     case ${_ARG_SUB_COMMAND} in
